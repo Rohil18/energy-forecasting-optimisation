@@ -1,0 +1,31 @@
+{
+  "currency": "EUR",
+  "scope_note": "Energy-only cost estimate (no power/network/fixed terms, no VAT). The load data is from 2011-2014 but priced with a 2026 tariff, so costs are a hypothetical 'if billed under this tariff' figure, not historical bills.",
+  "tariff": {
+    "name": "ERSE transitional tariff, BTN >20.7 kVA, tri-hourly, active energy, period IV 2026",
+    "prices_eur_per_kwh": {"ponta": 0.3101, "cheias": 0.1680, "vazio": 0.1021},
+    "source_url": "https://www.erse.pt/media/hjab13zj/diretiva-erse-4-2026-ajuste-tenergia-se-4t2026.pdf",
+    "note": "The ERSE table lists two tri-hourly blocks for this segment; the first (0.3101 / 0.1680 / 0.1021) is used. Edit prices here if your site falls in the other utilisation class."
+  },
+  "periods": {
+    "name": "ERSE daily-cycle tri-hourly periods, mainland Portugal, all days (vazio = vazio normal + super vazio)",
+    "source_url": "https://www.erse.pt/media/yhtlkvzs/diretiva-per%C3%ADodos-hor%C3%A1rios.pdf",
+    "ponta": [["17:30", "21:30"]],
+    "cheias": [["08:30", "17:30"], ["21:30", "22:30"]],
+    "vazio": [["00:00", "08:30"], ["22:30", "24:00"]]
+  },
+  "emission_factor": {
+    "name": "Electricity GHG emission factor, mainland Portugal (generation-based, annual)",
+    "unit": "kgCO2e per kWh",
+    "by_year": {"2011": 0.294, "2012": 0.347, "2013": 0.262, "2014": 0.255, "2023": 0.092},
+    "source": "APA (Agencia Portuguesa do Ambiente), Fator de Emissao da Eletricidade 2025, table T1, row 'Continente'",
+    "source_url": "https://apambiente.pt/sites/default/files/_Clima/Inventarios/20250715/fe_gee_eletricidade_2025_final.pdf",
+    "note": "Annual-average factors: they cannot show emission benefits of shifting load between hours (only of reducing kWh)."
+  },
+  "weather": {
+    "provider": "Open-Meteo Historical Weather API (hourly temperature_2m)",
+    "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
+    "location": "Lisbon (38.7223, -9.1393)",
+    "note": "The UCI data does not say where the clients are located; Lisbon is an assumption. Open-Meteo data is CC BY 4.0, free for non-commercial use."
+  }
+}

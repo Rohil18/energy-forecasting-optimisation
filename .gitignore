@@ -1,0 +1,16 @@
+data/raw/*
+data/curated/*
+outputs/*
+!data/raw/.gitkeep
+!data/curated/.gitkeep
+!outputs/.gitkeep
+.venv/
+__pycache__/
+*.pyc
+.env
+spark-warehouse/
+metastore_db/
+
+venv/
+env/
+*.log
