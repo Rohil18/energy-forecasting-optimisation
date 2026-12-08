@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building Energy Decision Support</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/vendor/plotly.min.js"></script>
+</head>
+<body>
+<aside class="side">
+  <div class="brand"><span class="logo">&#9889;</span><div><b>EnergyOps</b><small>Facility decision support</small></div></div>
+  <nav id="nav">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="load">Load curves</button>
+    <button data-tab="forecast">Forecast &amp; peaks</button>
+    <button data-tab="anomalies">Anomalies</button>
+    <button data-tab="whatif">What-if &amp; optimiser</button>
+    <button data-tab="data">Data &amp; limitations</button>
+  </nav>
+  <div class="filters">
+    <label>Meters <small id="mcount"></small></label>
+    <select id="meters" multiple size="7"></select>
+    <div class="row"><button class="ghost" id="mAll">All</button><button class="ghost" id="mTop">Top 10 by kWh</button></div>
+    <label>From</label><input type="date" id="start"><label>To</label><input type="date" id="end">
+    <label>Resolution</label><select id="res"><option value="hourly">Hourly</option><option value="daily">Daily</option></select>
+  </div>
+  <div class="legend">
+    <span class="badge obs">OBSERVED</span><span class="badge fc">FORECAST</span><span class="badge sim">SIMULATED</span><span class="badge est">ESTIMATE</span>
+  </div>
+</aside>
+<main>
+  <header><div><h1 id="title">Overview</h1><p id="sub">Decision: which hours to shift load from, which meters to inspect, how to prepare for tomorrow's peak.</p></div>
+    <div id="status" class="pill">loading&hellip;</div></header>
+  <div id="err" class="alert hidden"></div>
+
+  <section id="tab-overview">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h3>When is demand highest? <span class="badge obs">OBSERVED</span></h3><div id="heat" class="plot"></div></div>
+      <div class="card"><h3>Business questions</h3><div id="insights"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-load" class="hidden">
+    <div class="card"><h3>System load <span class="badge obs">OBSERVED</span></h3><div id="loadplot" class="plot tall"></div></div>
+    <div class="grid2">
+      <div class="card"><h3>kWh by meter (click a bar to drill down)</h3><div id="bar" class="plot"></div></div>
+      <div class="card"><h3 id="drillT">Meter drill-down</h3><div id="drill" class="plot"></div><p class="hint">Select a bar on the left.</p></div>
+    </div>
+    <div class="card"><h3>Meter table</h3><div class="scroll"><table id="mtable"></table></div></div>
+  </section>
+
+  <section id="tab-forecast" class="hidden">
+    <div class="grid2">
+      <div class="card"><h3 id="ndT">Next-day forecast <span class="badge fc">FORECAST</span></h3><div id="nd" class="plot"></div>
+        <div class="row"><label>Peak alert threshold (kW)</label><input type="number" id="thr" step="10"><button id="thrBtn">Apply</button></div>
+        <div id="alerts"></div><p class="hint" id="ndNote"></p></div>
+      <div class="card"><h3>Held-out test: observed vs forecast</h3><div id="test" class="plot"></div></div>
+    </div>
+    <div class="grid3">
+      <div class="card"><h3>Model vs baselines (test set)</h3><table id="mtab"></table></div>
+      <div class="card"><h3>Error by hour (MAE)</h3><div id="errh" class="plot sm"></div></div>
+      <div class="card"><h3>What drives the forecast?</h3><div id="imp" class="plot sm"></div></div>
+    </div>
+    <div class="card"><h3>Validity notes</h3><ul id="valid"></ul></div>
+  </section>
+
+  <section id="tab-anomalies" class="hidden">
+    <div class="alert info">Flags are statistical leads for inspection (robust z-score of forecast residual). They are <b>not</b> confirmed equipment faults.</div>
+    <div class="grid2">
+      <div class="card"><h3>Flagged hours <span class="badge fc">FLAG</span></h3><div class="scroll tall-s"><table id="atable"></table></div></div>
+      <div class="card"><h3 id="aT">Investigation</h3><div id="aplot" class="plot"></div><p class="hint">Click a row to investigate.</p></div>
+    </div>
+    <div class="card"><h3>Detector evaluation <span class="badge sim">SIMULATED INJECTION</span></h3><div id="aeval"></div></div>
+  </section>
+
+  <section id="tab-whatif" class="hidden">
+    <div class="grid2">
+      <div class="card"><h3>Scenario: load shifting + efficiency <span class="badge sim">SIMULATED</span></h3>
+        <div class="form">
+          <label>% of peak-window load shifted</label><input type="range" id="shift" min="0" max="40" value="10"><output id="shiftO">10</output>
+          <label>Peak window (hours)</label><div class="row"><input type="number" id="pk0" value="18" min="0" max="23"><span>to</span><input type="number" id="pk1" value="21" min="0" max="23"></div>
+          <label>Efficiency action on unoccupied hours (%)</label><input type="range" id="eff" min="0" max="20" value="0"><output id="effO">0</output>
+          <button id="runWhat">Run scenario</button>
+        </div>
+        <div class="kpis small" id="wk"></div><div id="wplot" class="plot"></div><ul class="hint" id="wass"></ul></div>
+      <div class="card"><h3>Optimised schedule under a peak cap <span class="badge sim">SIMULATED</span></h3>
+        <div class="form">
+          <label>Day</label><select id="oday"></select>
+          <label>Flexible share of each hour (%)</label><input type="number" id="flex" value="15" min="1" max="50">
+          <label>Max shift distance (hours)</label><input type="number" id="win" value="3" min="1" max="12">
+          <label>Peak cap (kW, optional)</label><input type="number" id="cap" placeholder="default: original peak">
+          <label>Objective</label><select id="omode"><option value="cost">Minimise cost</option><option value="peak">Minimise peak</option></select>
+          <button id="runOpt">Optimise</button>
+        </div>
+        <div id="omsg" class="alert info hidden"></div><div class="kpis small" id="ok"></div><div id="oplot" class="plot"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-data" class="hidden">
+    <div class="grid2">
+      <div class="card"><h3>Pipeline &amp; data status</h3><table id="qtab"></table></div>
+      <div class="card"><h3>Assumptions &amp; sources</h3><div id="assump"></div></div>
+    </div>
+    <div class="card"><h3>Limitations</h3><ul>
+      <li>Dataset clients are not necessarily buildings; no occupancy or anomaly labels exist (occupancy is a calendar proxy).</li>
+      <li>Weather location is assumed (Lisbon). Forecast uses observed temperature as a proxy for a weather forecast, so accuracy is optimistic.</li>
+      <li>Cost uses a 2026 energy-only tariff on 2011-2014 load: a hypothetical, not a historical bill. Annual emission factors cannot value load shifting.</li>
+      <li>Scenario outputs are simulations; before/after comparisons are never presented as causal savings.</li>
+      <li>Anomaly detector precision/recall come from injected spikes only; real anomalies are unlabelled.</li></ul></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body></html>
