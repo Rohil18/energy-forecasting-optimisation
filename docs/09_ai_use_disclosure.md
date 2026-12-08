@@ -1,0 +1,2 @@
+# 9. AI tool use disclosure
+AI assistance (Claude) was used for code scaffolding, debugging, test generation, documentation drafts and architecture diagrams. The team reviewed, ran and tested the code, verified sourced numbers (tariff, emission factors, dataset facts) against the cited sources, and is responsible for understanding every component. No personal, confidential or restricted data was shared with AI tools.
