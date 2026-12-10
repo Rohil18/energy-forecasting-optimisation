@@ -198,3 +198,16 @@ def optimise_day(p):
         m = optimise(load24, RATES, flex=float(p.get("flex", 15)) / 100, window=int(p.get("window", 3)), blocked=p.get("blocked", []), mode="peak")
         if m["feasible"]: r["message"] += f" Lowest achievable peak with these constraints: {m['peak_after']:.1f} kWh/h."
     return r
+
+
+def summary():
+    """Headline numbers for the landing page (all read from real outputs)."""
+    S = load(); M = S["metrics"]; h = S["h"]; meters = sorted(h.meter.unique())
+    k = kpis(meters, str(h.hour.min().date()), str(h.hour.max().date())); f = forecast(meters)
+    mp, nv, pr = M["model_primary"]["MAE"], M["baseline_seasonal_naive_168h"]["MAE"], M["baseline_weekday_hour_profile"]["MAE"]
+    tp = M["test_period"]
+    return {"meters": len(meters), "hourly_rows": S["qr"]["hourly_rows"], "min": str(h.hour.min().date()), "max": str(h.hour.max().date()),
+            "total_gwh": k["total_kwh"] / 1e6, "peak_kw": k["peak_kw"], "mae": mp, "naive_mae": nv, "improve_naive_pct": 100 * (nv - mp) / nv,
+            "improve_profile_pct": 100 * (pr - mp) / pr, "peak_within_1h": M["peak_forecast"]["peak_hour_within_1h_pct"],
+            "peak_mape": M["peak_forecast"]["daily_peak_MAPE_pct"], "quarantined": S["qr"]["quarantined"], "flags": M["anomalies_flagged_real"],
+            "test_days": (pd.Timestamp(tp[1]) - pd.Timestamp(tp[0])).days + 1, "weather_used": M["weather_used"], "next": f["next"], "threshold": f["threshold"]}

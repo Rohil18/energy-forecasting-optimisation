@@ -1,0 +1,4 @@
+/* Palette "Evergreen & Solar": deep green + warm cream, solar-orange accent */
+:root{--bg:#F6F4EE;--card:#FFFFFF;--ink:#1B2A24;--mut:#667A70;--line:#E4E0D3;--side:#10261F;--acc:#15803D;--solar:#F59E0B;
+--obs:#0F766E;--fc:#EA580C;--sim:#65A30D;--est:#CA8A04;--bad:#DC2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0B1713;--card:#11241D;--ink:#E7F0EB;--mut:#8FA89C;--line:#1E3A2F;--side:#08130F}}

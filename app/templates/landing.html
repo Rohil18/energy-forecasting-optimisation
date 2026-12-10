@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnergyOps | Facility energy decision support</title>
+<link rel="stylesheet" href="/static/theme.css"><link rel="stylesheet" href="/static/landing.css">
+<script src="/vendor/plotly.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="logo">&#9889;</span><b>EnergyOps</b></a>
+  <nav><a href="#features">Features</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#team">Team</a><a class="btn sm" href="/dashboard">Open dashboard</a></nav>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Big Data Analytics project</span>
+      <h1>See tomorrow's energy peak <em>before</em> it happens.</h1>
+      <p class="lead">A decision-support dashboard for facility managers: day-ahead forecasts, peak alerts, anomaly leads and what-if load shifting, built on two years of real smart-meter data processed with Apache Spark.</p>
+      <div class="cta"><a class="btn" href="/dashboard">Open the dashboard</a><a class="btn ghost" href="#how">How it works</a></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="hero-card">
+      <div class="hc-head"><b id="hcTitle">Next-day forecast</b><span class="badge fc">FORECAST</span></div>
+      <div id="heroPlot"></div>
+      <p class="hc-note" id="hcNote">Loading live forecast&hellip;</p>
+    </div>
+  </div>
+</section>
+
+<section class="stats"><div class="wrap" id="stats"></div></section>
+
+<section id="features" class="sec"><div class="wrap">
+  <span class="eyebrow dark">What it does</span><h2>Six tools for one decision: where to act on energy, and when</h2>
+  <div class="grid3">
+    <article class="card"><i>&#9650;</i><h3>Peak alerts</h3><p>A next-day hourly forecast with an adjustable threshold lists exactly which hours will exceed it, so loads can be rescheduled in advance.</p></article>
+    <article class="card"><i>&#8599;</i><h3>Honest forecasting</h3><p>Gradient boosting is compared with two simple baselines on a chronological hold-out, with error by hour, day type and meter, and feature importance.</p></article>
+    <article class="card"><i>&#9678;</i><h3>Anomaly leads</h3><p>Holiday-aware, persistent residual rules rank unusual meter-hours to inspect. Flags are leads, never confirmed faults.</p></article>
+    <article class="card"><i>&#8779;</i><h3>Load curves and drill-down</h3><p>Filter by meter, date and resolution. See when demand peaks, which meters drive the peak and which carry the most always-on load.</p></article>
+    <article class="card"><i>&#8644;</i><h3>What-if and optimiser</h3><p>Shift load out of expensive hours or test an efficiency action. A linear program finds a schedule under a peak cap and comfort window.</p></article>
+    <article class="card"><i>&#10003;</i><h3>Data you can trust</h3><p>Quarantine counts by reason, weather status, sourced tariff and emission factors, and a clear list of limitations on every screen that needs one.</p></article>
+  </div>
+</div></section>
+
+<section id="how" class="sec alt"><div class="wrap">
+  <span class="eyebrow dark">How it works</span><h2>From raw meter file to a decision in four steps</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Ingest</h3><p>UCI ElectricityLoadDiagrams20112014: 15-minute kW readings for 370 clients, plus hourly weather and the Portuguese holiday calendar. Raw data is never modified.</p></div>
+    <div class="step"><b>2</b><h3>Validate and transform</h3><p>PySpark removes the clock-change hour, pre-start zeros, duplicates and bad values into a quarantine table, then builds hourly and daily Parquet tables with baseload, peak and load factor.</p></div>
+    <div class="step"><b>3</b><h3>Forecast and flag</h3><p>Lag, calendar and weather features feed the model. Evaluation is strictly time-ordered, with baselines, an ablation and error analysis.</p></div>
+    <div class="step"><b>4</b><h3>Decide</h3><p>The dashboard turns outputs into alerts, ranked inspection lists and scenarios, each labelled observed, forecast, simulated or estimate.</p></div>
+  </div>
+  <div class="legend"><span class="badge obs">OBSERVED</span> measured data <span class="badge fc">FORECAST</span> model output <span class="badge sim">SIMULATED</span> scenario or injected test <span class="badge est">ESTIMATE</span> cost and emissions with stated assumptions</div>
+</div></section>
+
+<section id="results" class="sec"><div class="wrap">
+  <span class="eyebrow dark">Results from this project's own run</span><h2>What the numbers say</h2>
+  <div class="grid4" id="results-grid"></div>
+  <div class="honest"><h3>What we do not claim</h3>
+    <ul><li>Anomaly flags are statistical leads, not confirmed equipment faults.</li>
+    <li>Scenario outputs are simulations. Savings are never presented as measured or causal.</li>
+    <li>Costs apply a 2026 energy-only tariff to 2011-2014 load, so they are hypothetical, not historical bills.</li>
+    <li>The forecast uses observed temperature as a stand-in for a weather forecast, so its accuracy is optimistic.</li></ul></div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <span class="eyebrow dark">Built with</span>
+  <div class="stack"><span>Apache Spark (PySpark)</span><span>Parquet</span><span>scikit-learn</span><span>SciPy linear programming</span><span>Flask API</span><span>Plotly.js</span><span>Open-Meteo weather</span><span>pytest</span></div>
+</div></section>
+
+<section id="team" class="sec"><div class="wrap">
+  <span class="eyebrow dark">The team</span><h2>{{ t.get('project_title', 'Energy project') }}</h2>
+  <div class="grid5">{% for m in t.get('team', []) %}
+    <div class="person"><div class="avatar">{{ (m.name or '?')[:1] }}</div><b>{{ m.name }}</b><span>{{ m.role }}</span></div>{% endfor %}</div>
+  {% if t.get('submitted_to') %}<p class="sub">Submitted to <b>{{ t.submitted_to.name }}</b>, {{ t.submitted_to.designation }}, {{ t.submitted_to.institution }}. Course: {{ t.get('course', '') }}.</p>{% endif %}
+</div></section>
+
+<footer><div class="wrap"><div><b>EnergyOps</b> facility energy decision support</div>
+  <small>Data: UCI ElectricityLoadDiagrams20112014 (CC BY 4.0, A. Trindade, 2015). Weather: Open-Meteo. Tariff: ERSE. Emission factors: APA. Estimates and simulations are not measured savings.</small>
+  <a class="btn sm" href="/dashboard">Open dashboard</a></div></footer>
+<script src="/static/landing.js"></script>
+</body></html>

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Building Energy Decision Support</title>
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/theme.css"><link rel="stylesheet" href="/static/style.css">
 <script src="/vendor/plotly.min.js"></script>
 </head>
 <body>
 <aside class="side">
-  <div class="brand"><span class="logo">&#9889;</span><div><b>EnergyOps</b><small>Facility decision support</small></div></div>
+  <div class="brand"><a href="/" title="Back to home page"><span class="logo">&#9889;</span><div><b>EnergyOps</b><small>&larr; Home page</small></div></a></div>
   <nav id="nav">
     <button data-tab="overview" class="on">Overview</button>
     <button data-tab="load">Load curves</button>
@@ -66,7 +66,7 @@
   </section>
 
   <section id="tab-anomalies" class="hidden">
-    <div class="alert info">Flags are statistical leads for inspection (robust z-score of forecast residual). They are <b>not</b> confirmed equipment faults.</div>
+    <div class="alert info">Flags are statistical leads for inspection (holiday-aware robust z-score of the forecast residual, persisting at least 2 hours). They are <b>not</b> confirmed equipment faults.</div>
     <div class="grid2">
       <div class="card"><h3>Flagged hours <span class="badge fc">FLAG</span></h3><div class="scroll tall-s"><table id="atable"></table></div></div>
       <div class="card"><h3 id="aT">Investigation</h3><div id="aplot" class="plot"></div><p class="hint">Click a row to investigate.</p></div>

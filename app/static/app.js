@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
-const C = {obs:"#2563eb", fc:"#f59e0b", sim:"#10b981", base:"#94a3b8", bad:"#ef4444", est:"#8b5cf6"};
+const C = {obs:"#0F766E", fc:"#EA580C", sim:"#65A30D", base:"#94A3A0", bad:"#DC2626", est:"#CA8A04"};
 const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-const ink = dark ? "#e5e9f2" : "#0f172a", grid = dark ? "#22304a" : "#e2e8f0";
+const ink = dark ? "#E7F0EB" : "#1B2A24", grid = dark ? "#1E3A2F" : "#E4E0D3";
 const fmt = (v, d=0) => v == null ? "n/a" : Number(v).toLocaleString(undefined, {maximumFractionDigits: d});
 let META = null, TAB = "overview", RATES = [];
 const loaded = {};
@@ -111,7 +111,8 @@ async function forecast() {
   $("alerts").innerHTML = f.alerts.length ? `<div class="alert">${f.alerts.length} forecast hour(s) exceed the threshold: ` + f.alerts.map(a => `${a.hour.slice(11,16)} (+${fmt(a.over_by)} kW)`).join(", ") + "</div>" : `<div class="alert info">No forecast hour exceeds the threshold.</div>`;
   $("ndNote").textContent = f.next.note;
   plot("test", [{x:f.test.x, y:f.test.obs, name:"Observed", mode:"lines", line:{color:C.obs}}, {x:f.test.x, y:f.test.pred, name:"Model forecast", mode:"lines", line:{color:C.fc, dash:"dash"}},
-    {x:f.test.x, y:f.test.naive, name:"Baseline: same hour last week", mode:"lines", line:{color:C.base, width:1}}], {yaxis:{title:"kW", gridcolor:grid}});
+    {x:f.test.x, y:f.test.naive, name:"Baseline: same hour last week", mode:"lines", line:{color:C.base, width:1}}],
+    {yaxis:{title:"kW", gridcolor:grid}, xaxis:{gridcolor:grid, range:[new Date(+new Date(f.test.x.at(-1)) - 14*864e5).toISOString(), f.test.x.at(-1)]}});
   const m = f.metrics, row = (n, o) => `<tr><td>${n}</td><td>${o.MAE.toFixed(2)}</td><td>${o.RMSE.toFixed(2)}</td><td>${o.WAPE_pct.toFixed(1)}%</td></tr>`;
   $("mtab").innerHTML = "<tr><th>Model</th><th>MAE</th><th>RMSE</th><th>WAPE</th></tr>" + row("Gradient boosting" + (m.weather_used ? " + weather" : ""), m.model_primary) +
     (m.weather_used ? row("Gradient boosting (no weather)", m.model_no_weather) : "") + row("Baseline: same hour last week", m.baseline_seasonal_naive_168h) + row("Baseline: weekday-hour profile", m.baseline_weekday_hour_profile);

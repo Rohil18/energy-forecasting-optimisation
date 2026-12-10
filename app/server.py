@@ -1,4 +1,5 @@
 """Flask server.  Run: python -m app.server   ->  http://127.0.0.1:5000"""
+import json
 from flask import Flask, jsonify, render_template, request, Response
 import plotly.offline
 
@@ -15,8 +16,18 @@ def args():
     return meters, request.args.get("start"), request.args.get("end")
 
 
+def team_info():
+    f = C.ROOT / "docs" / "team.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"team": []}
+
+
 @app.route("/")
-def index():
+def landing():
+    return render_template("landing.html", t=team_info())
+
+
+@app.route("/dashboard")
+def dashboard():
     return render_template("index.html")
 
 
@@ -41,6 +52,11 @@ def guard(fn):
 @app.get("/api/meta")
 @guard
 def meta(): return an.meta()
+
+
+@app.get("/api/summary")
+@guard
+def summary(): return an.summary()
 
 
 @app.get("/api/kpis")
