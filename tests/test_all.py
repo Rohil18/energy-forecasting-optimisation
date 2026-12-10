@@ -44,6 +44,18 @@ def test_optimiser_conserves_energy_and_respects_cap():
     assert not optimise(load, rates, flex=0.01, window=1, cap=60)["feasible"]     # impossible cap reported, not hidden
 
 
+def test_anomaly_rule_is_persistent_and_holiday_aware():
+    from src.model import flags
+    n = 200; rng = np.random.default_rng(0)
+    df = pd.DataFrame({"meter": "A", "hour": pd.date_range("2013-01-01", periods=n, freq="h"), "pred": 100.0, "is_holiday": 0})
+    df["kwh"] = 100 + rng.normal(0, 1, n)
+    df.loc[50:52, "kwh"] += 60          # 3-hour spike  -> flagged
+    df.loc[120, "kwh"] += 60            # 1-hour blip   -> ignored by the persistence rule
+    df.loc[150:173, "is_holiday"] = 1; df.loc[150:173, "kwh"] = 100 + rng.normal(0, 25, 24)   # noisy holiday: own error scale
+    _, _, f = flags(df, "kwh")
+    assert f[50:53].all() and not f[120] and not f[150:174].any()
+
+
 # ---------------- integration + data quality (pipeline -> model -> API) ----------------
 @pytest.fixture(scope="session")
 def run(tmp_path_factory):
@@ -85,5 +97,7 @@ def test_api_end_to_end(run):
     c = app.server.app.test_client(); m = c.get("/api/meta").get_json(); ms = ",".join(m["meters"])
     for ep in ("kpis", "load", "heatmap", "meters", "insights", "forecast", "anomalies"):
         r = c.get(f"/api/{ep}?meters={ms}&start={m['min']}&end={m['max']}"); assert r.status_code == 200, (ep, r.get_json())
+    assert c.get("/").status_code == 200 and c.get("/dashboard").status_code == 200       # landing page + dashboard
+    sm = c.get("/api/summary"); assert sm.status_code == 200 and sm.get_json()["meters"] == len(m["meters"])
     r = c.post("/api/optimise", json={"meters": m["meters"], "day": "nextday", "flex": 15, "window": 3, "cap": "", "mode": "cost"})
     assert r.get_json()["feasible"]

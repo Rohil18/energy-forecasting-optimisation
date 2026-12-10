@@ -61,9 +61,34 @@ def metrics(y, p):
 
 
 def flags(df, col):
+    """Holiday-aware, persistent anomaly rule on a frame sorted by (meter, hour).
+    1) residual = actual - forecast; 2) robust z-score within each (meter, holiday/non-holiday) group, because
+    forecast errors on public holidays have a different scale; 3) |z| > ANOMALY_Z; 4) keep only runs of at least
+    ANOMALY_MIN_HOURS consecutive flagged hours (single-hour blips are usually noise)."""
     r = df[col] - df["pred"]
-    z = r.groupby(df["meter"]).transform(lambda s: pd.Series(robust_z(s.to_numpy()), index=s.index))
-    return r, z, z.abs() > C.ANOMALY_Z
+    z = r.groupby([df["meter"], df["is_holiday"]]).transform(lambda s: pd.Series(robust_z(s.to_numpy()), index=s.index))
+    raw = z.abs() > C.ANOMALY_Z
+    brk = (df["meter"] != df["meter"].shift()) | (df["hour"].diff() != pd.Timedelta(hours=1)) | (raw != raw.shift())
+    runlen = raw.groupby(brk.cumsum()).transform("size")
+    return r, z, raw & (runlen >= C.ANOMALY_MIN_HOURS)
+
+
+def evaluate_injection(te, seed=42):
+    """No fault labels exist, so inject SIMULATED spikes (x1.8-3.0 for 3 consecutive hours) and measure detection."""
+    rng = np.random.default_rng(seed)
+    ev = te.sort_values(["meter", "hour"]).reset_index(drop=True)
+    starts = rng.choice(len(ev) - 3, size=max(20, len(ev) // 1000), replace=False)
+    ev["injected"] = False; ev["ev_id"] = -1; ev["kwh_inj"] = ev["kwh"]
+    for k, i in enumerate(starts):
+        sl = ev.iloc[i:i + 3]
+        if sl.meter.nunique() == 1 and not ev.loc[sl.index, "injected"].any():
+            ev.loc[sl.index, "kwh_inj"] = ev.loc[sl.index, "kwh"] * rng.uniform(1.8, 3.0)
+            ev.loc[sl.index, "injected"] = True; ev.loc[sl.index, "ev_id"] = k
+    _, _, fi = flags(ev.assign(kwh=ev.kwh_inj), "kwh")
+    tp_, fp_, fn_ = int((fi & ev.injected).sum()), int((fi & ~ev.injected).sum()), int((~fi & ev.injected).sum())
+    det = ev[ev.injected].assign(f=fi[ev.injected]).groupby("ev_id")["f"].any()
+    return {"seed": seed, "injected_rows": int(ev.injected.sum()), "events": int(len(det)), "precision": tp_ / max(tp_ + fp_, 1),
+            "recall_rows": tp_ / max(tp_ + fn_, 1), "recall_events": float(det.mean())}
 
 
 def main():
@@ -86,7 +111,7 @@ def main():
     te["pred"] = m_p.predict(te[primary])
     te["base_naive"] = te["lag168"]
     prof = tr.groupby(["meter", "dow", "hod"])["kwh"].mean().rename("base_profile").reset_index()
-    te = te.merge(prof, on=["meter", "dow", "hod"], how="left")
+    te = te.merge(prof, on=["meter", "dow", "hod"], how="left").sort_values(["meter", "hour"]).reset_index(drop=True)
 
     M = {"model_primary": metrics(te.kwh, te.pred), "model_no_weather": metrics(te.kwh, te.pred_noweather),
          "baseline_seasonal_naive_168h": metrics(te.kwh, te.base_naive.fillna(te.pred)),
@@ -126,22 +151,11 @@ def main():
     te["resid"], te["z"], te["anomaly_flag"] = flags(te, "kwh")
 
     # anomaly evaluation with INJECTED (simulated) spikes - no labels exist in the real data
-    rng = np.random.default_rng(42)
-    ev = te.sort_values(["meter", "hour"]).reset_index(drop=True)
-    starts = rng.choice(len(ev) - 3, size=max(20, len(ev) // 1000), replace=False)
-    ev["injected"] = False; ev["ev_id"] = -1; ev["kwh_inj"] = ev["kwh"]
-    for k, i in enumerate(starts):
-        sl = ev.iloc[i:i + 3]
-        if sl.meter.nunique() == 1 and not ev.loc[sl.index, "injected"].any():
-            ev.loc[sl.index, "kwh_inj"] = ev.loc[sl.index, "kwh"] * rng.uniform(1.8, 3.0)
-            ev.loc[sl.index, "injected"] = True; ev.loc[sl.index, "ev_id"] = k
-    _, zi, fi = flags(ev.assign(kwh=ev.kwh_inj), "kwh")
-    tp_, fp_, fn_ = int((fi & ev.injected).sum()), int((fi & ~ev.injected).sum()), int((~fi & ev.injected).sum())
-    det = ev[ev.injected].assign(f=fi[ev.injected]).groupby("ev_id")["f"].any()
-    M["anomaly_eval_simulated"] = {"label": "SIMULATED - spikes of x1.8-3.0 injected for 3 consecutive hours",
-        "threshold_robust_z": C.ANOMALY_Z, "injected_rows": int(ev.injected.sum()), "events": int(len(det)),
-        "precision": tp_ / max(tp_ + fp_, 1), "recall_rows": tp_ / max(tp_ + fn_, 1), "recall_events": float(det.mean()),
-        "note": "Precision here is relative to injected events only; real data has other genuine irregularities."}
+    e1, e2 = evaluate_injection(te, 42), evaluate_injection(te, 7)
+    M["anomaly_eval_simulated"] = {**e1, "label": "SIMULATED - spikes of x1.8-3.0 injected for 3 consecutive hours",
+        "threshold_robust_z": C.ANOMALY_Z, "min_consecutive_hours": C.ANOMALY_MIN_HOURS,
+        "check_other_seed": {k: e2[k] for k in ("seed", "precision", "recall_rows", "recall_events")},
+        "note": "Precision is measured against injected events only, so genuine irregularities in the real data count as false positives; it is a lower bound."}
     M["anomalies_flagged_real"] = int(te.anomaly_flag.sum())
 
     cols = ["meter", "hour", "kwh", "pred", "pred_noweather", "base_naive", "base_profile", "resid", "z", "anomaly_flag", "temp_c", "is_holiday"]

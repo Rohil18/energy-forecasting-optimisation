@@ -14,7 +14,8 @@ START_DATE = os.environ.get("START_DATE", "2013-01-01")   # many meters are zero
 MAX_METERS = int(os.environ.get("MAX_METERS", 50))
 MIN_ACTIVE_FRACTION = float(os.environ.get("MIN_ACTIVE_FRACTION", 0.95))
 TEST_DAYS = int(os.environ.get("TEST_DAYS", 60))
-ANOMALY_Z = float(os.environ.get("ANOMALY_Z", 4.0))
+ANOMALY_Z = float(os.environ.get("ANOMALY_Z", 6.0))
+ANOMALY_MIN_HOURS = int(os.environ.get("ANOMALY_MIN_HOURS", 2))   # a flag needs >= this many consecutive hours
 SPARK_MEM = os.environ.get("SPARK_MEM", "4g")
 
 LAT, LON, TZ = 38.7223, -9.1393, "Europe/Lisbon"
