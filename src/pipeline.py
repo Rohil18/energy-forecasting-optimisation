@@ -108,8 +108,7 @@ def main():
                                 F.avg("avg_kw").alias("avg_kw"))
      .write.mode("overwrite").parquet(str(C.CURATED / "meter_summary")))
 
-    rng = hourly.agg(F.date_format(F.min("hour"), "yyyy-MM-dd HH:mm:ss"),
-                 F.date_format(F.max("hour"), "yyyy-MM-dd HH:mm:ss")).collect()[0]
+    rng = hourly.agg(F.date_format(F.min("hour"), "yyyy-MM-dd HH:mm:ss"), F.date_format(F.max("hour"), "yyyy-MM-dd HH:mm:ss")).collect()[0]
     report = {"generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "raw_rows": n_raw, "bad_timestamps": bad_ts,
               "rows_in_window": n_wide, "start_date": C.START_DATE, "meters_in_file": len(all_meters),
               "meters_selected": meters, "valid_readings": n_valid, "duplicates_removed": n_valid_pre - n_valid,
