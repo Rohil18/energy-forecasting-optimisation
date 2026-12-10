@@ -28,7 +28,7 @@ Facility manager (primary), sustainability officer (emissions), finance (cost es
 | FR2 | Validate: missing, negative, duplicates, DST hour, pre-start zeros -> quarantine with reason | `quality_report.json` lists counts per reason; tests T3/T4 pass |
 | FR3 | Spark aggregation per meter/hour/day with baseload, peak, load factor | `hourly`, `daily`, `meter_summary` Parquet tables exist; load factor in (0,1] |
 | FR4 | Day-ahead forecast per meter with baselines | Model MAE < seasonal-naive MAE on held-out test period |
-| FR5 | Anomaly flags with drill-down | Flag table sorted by |z|; clicking a row shows observed vs forecast |
+| FR5 | Anomaly flags with drill-down | Flag table sorted by absolute z-score; clicking a row shows observed vs forecast |
 | FR6 | Dashboard with filters (meters, dates, resolution) and drill-downs | Filter change refreshes all views in < 3 s on the 50-meter dataset |
 | FR7 | Peak alert for next-day forecast above adjustable threshold | Alert lists exact hours and kW over threshold |
 | FR8 | Load-shifting what-if and LP optimiser under peak cap | Optimised profile conserves energy and respects cap (unit test) |

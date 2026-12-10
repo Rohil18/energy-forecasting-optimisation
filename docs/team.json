@@ -1,0 +1,13 @@
+{
+  "project_title": "Energy Consumption Forecasting and Building Energy Optimisation",
+  "course": "Big Data Analytics",
+  "institution": "Christ University, Bengaluru",
+  "submitted_to": {"name": "Dr Gobinath R", "designation": "Associate Professor", "institution": "Christ University, Bengaluru"},
+  "team": [
+    {"name": "Adwaith P Ajith", "role": "Data engineering / Spark", "contribution": "PySpark pipeline, validation and quarantine, DST and zero-start handling, Parquet layers, data quality report"},
+    {"name": "Rohil Sudhakar", "role": "Analytics / ML (forecasting)", "contribution": "Feature engineering, baselines, gradient-boosting model, time-based validation, ablation, error analysis, explainability"},
+    {"name": "Chris Catherin Cyriac", "role": "Analytics / ML (anomalies and optimisation)", "contribution": "Anomaly detection and injected-spike evaluation, load-shifting scenarios, LP optimiser, tariff and emission-factor sourcing"},
+    {"name": "Namala Tulasi", "role": "Frontend / product", "contribution": "Flask API, Plotly.js dashboard, filters and drill-downs, user journeys"},
+    {"name": "Pansara Raj Kiritbhai", "role": "Testing / documentation", "contribution": "Unit, data-quality and integration tests, dataset card, runbook, governance, report, Git hygiene"}
+  ]
+}

@@ -20,7 +20,7 @@
 | Data leakage | time split, lag >= 24 h, tests, ablation, leakage note |
 | Over-claiming savings | SIMULATED/ESTIMATE badges, assumptions beside every number |
 | Heavy meters dominate metrics | WAPE and per-meter error reported |
-| Team members not understanding code | module-level docs, viva checklist in README |
+| Team members not understanding code | module-level docs; every member rehearses running the pipeline, reading a metric, spotting leakage and fixing a small bug |
 
 ## Compute and cost estimate
 Runs on a laptop (8 GB RAM, no GPU, no paid services). The pipeline's measured runtime is logged in `outputs/quality_report.json`; the model fits three gradient-boosting models on ~0.9 M rows. Cloud cost: EUR 0. Production sketch: scheduled Spark job + object storage + small VM for the app, roughly tens of EUR/month at this scale (estimate, not measured).

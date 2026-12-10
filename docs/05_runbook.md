@@ -6,7 +6,7 @@
 | Get data | `python scripts/download_data.py` and `python scripts/fetch_weather.py` |
 | Pipeline | `python -m src.pipeline` (writes curated Parquet + `outputs/quality_report.json`) |
 | Model | `python -m src.model` (writes forecasts, next-day forecast, metrics) |
-| App | `python -m app.server` then open http://127.0.0.1:5000 |
+| App | `python -m app.server` then open http://127.0.0.1:5000 (landing page) or /dashboard |
 | Tests | `pytest -q` (~2 min) |
 | Refresh with new data | replace `data/raw/LD2011_2014.txt`, rerun pipeline, model; restart app |
 

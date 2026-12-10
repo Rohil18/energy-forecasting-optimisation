@@ -11,7 +11,7 @@
 | 7 | Forecast MAE / RMSE / WAPE | on a held-out time-ordered test period vs two baselines | Forecast |
 | 8 | Daily peak error | MAE and % of the predicted vs actual daily system peak; peak hour within +/-1 h | Forecast |
 | 9 | Peak-alert share | % of hours above the 95th percentile | Overview |
-| 10 | Anomaly flags per meter | hours with robust-z of forecast residual > 4 | Anomalies |
+| 10 | Anomaly flags per meter | hours where the holiday-aware robust z of the forecast residual exceeds 6 for at least 2 consecutive hours | Anomalies |
 | 11 | Anomaly precision/recall | **only on injected (simulated) spikes**; no labels exist in real data | Anomalies |
 | 12 | Estimated energy cost (EUR) | kWh x hourly ERSE tri-hourly rate (energy-only, hypothetical) | Overview, What-if |
 | 13 | Estimated emissions (tCO2e) | kWh x APA annual factor for that year | Overview, What-if |

@@ -1,6 +1,6 @@
 # 6. Testing and user acceptance
 
-Automated (`pytest -q`, 10 tests): unit tests (kWh conversion, load factor, robust z, DST dates, tariff hour mapping, optimiser energy conservation/cap/infeasible), data-quality tests (unique meter-hour keys, no nulls in key columns, no negative kWh, DST hour excluded, quarantine reasons), model-validity tests (beats seasonal-naive baseline, train period strictly before test, no target in features), and an integration test pipeline -> model -> every API endpoint -> optimiser.
+Automated (`pytest -q`, 11 tests): unit tests (kWh conversion, load factor, robust z, DST dates, tariff hour mapping, optimiser energy conservation/cap/infeasible, holiday-aware persistent anomaly rule), data-quality tests (unique meter-hour keys, no nulls in key columns, no negative kWh, DST hour excluded, quarantine reasons), model-validity tests (beats seasonal-naive baseline, train period strictly before test, no target in features), and an integration test pipeline -> model -> every API endpoint -> optimiser.
 The integration tests run on a tiny test-only fixture in the UCI file layout (`tests/fixture.py`); the application itself uses only the real dataset.
 
 ## User acceptance scenarios

@@ -26,10 +26,14 @@ python -m src.pipeline
 python -m src.model
 
 # 5. dashboard
-python -m app.server                   # open http://127.0.0.1:5000
+python -m app.server                   # landing page: http://127.0.0.1:5000  |  dashboard: http://127.0.0.1:5000/dashboard
 
 # 6. tests (about 2 minutes)
 pytest -q
+
+# 7. Word report (fills every number, table and chart from YOUR run)
+pip install python-docx
+python scripts/build_report.py         # -> outputs/Energy_Forecasting_Report.docx
 ```
 Re-running 3 and 4 is safe (curated layers are overwritten; raw data is never modified).
 
@@ -47,7 +51,8 @@ config/assumptions.json   sourced tariff, hourly periods, emission factors, weat
 src/pipeline.py           PySpark validation + transformation
 src/model.py              baselines, gradient boosting, ablation, anomalies, next-day forecast
 src/optimiser.py          load-shifting LP under a peak cap (stretch goal)
-app/                      Flask API (server.py, analytics.py) + HTML/CSS/Plotly.js UI
+app/                      Flask API (server.py, analytics.py) + landing page and dashboard (HTML/CSS/Plotly.js)
+                          palette 'Evergreen & Solar' is defined once in app/static/theme.css
 scripts/                  download_data.py, fetch_weather.py
 tests/                    unit, data-quality, integration tests (tiny test-only fixture)
 docs/                     business case, requirements, KPIs, dataset card, architecture, runbook,
@@ -57,6 +62,8 @@ docs/                     business case, requirements, KPIs, dataset card, archi
 ## Where to edit before submission
 | File | What to change |
 |---|---|
+| `docs/team.json` | member names and institution (used on the report cover and contributions table) |
+| `docs/screenshots/` | optional: save dashboard screenshots as PNG files here; the report embeds them in Section 7 |
 | `docs/08_proposal_gate.md`, `docs/09_ai_use_disclosure.md` | add team member names and role assignment |
 | `config/assumptions.json` | confirm the ERSE tariff class for your site (see its note); edit prices if different |
 | `docs/03_dataset_card.md` | confirm licence/citation on the UCI page when you download |
